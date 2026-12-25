@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inspect } from 'node:util';
 import vm from 'node:vm';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import * as prettier from 'prettier';
 import ts from 'typescript';
 import { sameSyntax } from '../src/compare.js';
@@ -485,9 +485,9 @@ const members = fc.uniqueArray(fc.tuple(fc.constantFrom(...MEMBERS), expr), {
 const seed = fc.noBias(fc.integer());
 const RUNS = Number(process.env.VERIFY_RUNS) || 10000;
 
-void test('--check never calls a file fresh when its DEFAULTS would differ', () => {
+void test('--check never calls a file fresh when its DEFAULTS would differ', async () => {
   let same = 0;
-  fc.assert(
+  await fc.assert(
     fc.property(
       members,
       seed,
@@ -533,7 +533,7 @@ void test('--check ignores what Prettier changes in a generated file', async () 
     printWidth: fc.integer({ min: 20, max: 120 }),
   });
   await fc.assert(
-    fc.asyncProperty(members, seed, options, async (ms, s, opts) => {
+    fc.property(members, seed, options, async (ms, s, opts) => {
       const p = new Printer(s);
       const text = moduleFor(ms.map(([m, e]) => [m, p.expr(e)]));
       const before = text === undefined ? undefined : evaluate(text);
